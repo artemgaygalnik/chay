@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Кошелёк PRO — Офлайн карты и платежи</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #0d1015;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 14px;
+      max-width: 540px;
+      margin-inline: auto;
+      padding-bottom: 40px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      color: #00ff88;
+      letter-spacing: 0.5px;
+    }
+    .badge {
+      font-size: 11px;
+      background: #1b222c;
+      color: #00ff88;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #2b3544;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 6px;
+      background: #161b22;
+      color: #8b949e;
+      border: 1px solid #2b313a;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #00ff88;
+      color: #0d1015;
+      border-color: #00ff88;
+    }
+    .box {
+      background: #161b22;
+      border: 1px solid #2b313a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .box-title {
+      font-size: 13px;
+      color: #8b949e;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mode-btn {
+      padding: 7px;
+      font-size: 12px;
+      background: #0d1015;
+      color: #8b949e;
+      border: 1px solid #2b313a;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: #00ff88;
+      color: #00ff88;
+    }
+    input, select, button.action-btn {
+      width: 100%;
+      padding: 11px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1015;
+      color: #fff;
+      font-size: 14px;
+    }
+    input:focus { outline: none; border-color: #00ff88; }
+    button.primary {
+      background: #00ff88;
+      color: #0d1015;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      cursor: pointer;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #c9d1d9;
+    }
+    .checkbox-row input { width: auto; margin: 0; accent-color: #00ff88; }
+    .search-bar {
+      margin-top: 0;
+      margin-bottom: 12px;
+      background: #161b22;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card-item {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s;
+    }
+    .card-item:active { transform: scale(0.97); }
+    .card-item img {
+      width: 100%;
+      height: 85px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 6px;
+      margin-bottom: 8px;
+      image-rendering: crisp-edges;
+    }
+    .card-name {
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-code-sub {
+      font-size: 11px;
+      color: #8b949e;
+      margin-top: 2px;
+      font-family: monospace;
+    }
+    .del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      background: rgba(248, 81, 73, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 15px;
+      line-height: 26px;
+      cursor: pointer;
+    }
+    .pay-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #161b22;
+      border: 1px solid #30363d;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .pay-link {
+      color: #00ff88;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      flex: 1;
+      word-break: break-word;
+    }
+    /* ПОЛНОЭКРАННЫЙ РЕЖИМ КАССЫ */
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      color: #000000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #modalTitle {
+      font-size: 20px;
+      font-weight: 800;
+      color: #000;
+    }
+    .modal-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .m-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #f3f4f6;
+      color: #111;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #modalImgWrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #modalImg {
+      max-width: 94vw;
+      max-height: 62vh;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      transition: transform 0.2s ease;
+    }
+    #modalImg.rotated {
+      transform: rotate(90deg);
+      max-width: 65vh;
+      max-height: 90vw;
+    }
+    #modalNumber {
+      margin-top: 12px;
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #000;
+    }
+    .modal-hint {
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+    }
+    .empty-msg {
+      text-align: center;
+      color: #8b949e;
+      font-size: 13px;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚡ КОШЕЛЁК PRO</h1>
+    <span class="badge" id="storageBadge">HD • OFFLINE</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="cards">🛒 Карты</button>
+    <button class="tab-btn" data-tab="pays">💳 Платежи</button>
+    <button class="tab-btn" data-tab="backup">💾 Бэкап</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: КАРТЫ -->
+  <div id="sec-cards">
+    <div class="box">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modePhotoBtn">📷 Из скриншота</button>
+        <button class="mode-btn" id="modeCodeBtn">🔢 По номеру карты</button>
+      </div>
+
+      <input type="text" id="cardName" placeholder="Магазин (например: Пятёрочка, Магнит)">
+
+      <!-- Режим скриншота -->
+      <div id="photoInputs">
+        <input type="file" id="cardFile" accept="image/*">
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoCropCheck" checked>
+          <span>Автообрезка краёв + ч/б контраст для кассы</span>
+        </label>
+      </div>
+
+      <!-- Режим генерации по номеру -->
+      <div id="codeInputs" style="display: none;">
+        <input type="text" id="cardNumberInput" placeholder="Цифры с карты (например: 4601234567890)">
+        <select id="barcodeFormat">
+          <option value="AUTO">Автовыбор формата (EAN-13 / Code-128)</option>
+          <option value="EAN13">EAN-13 (стандартные 13 цифр)</option>
+          <option value="CODE128">Code-128 (любые цифры и буквы)</option>
+        </select>
+      </div>
+
+      <button class="action-btn primary" id="addCardBtn">+ Добавить карту</button>
+    </div>
+
+    <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Быстрый поиск карты...">
+    <div class="grid-cards" id="cardsGrid"></div>
+    <div class="empty-msg" id="emptyCardsMsg" style="display: none;">Карт пока нет. Добавьте первую выше.</div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ПЛАТЕЖИ -->
+  <div id="sec-pays" style="display: none;">
+    <div class="box">
+      <div class="box-title">Быстрые ссылки на оплату и переводы</div>
+      <input type="text" id="payTitle" placeholder="Название (ЖКХ, Интернет, Связь)">
+      <input type="url" id="payUrl" placeholder="Ссылка (https://...)">
+      <button class="action-btn primary" id="addPayBtn">+ Сохранить ссылку</button>
+    </div>
+    <div id="paysList"></div>
+  </div>
+
+  <!-- ВКЛАДКА 3: БЭКАП -->
+  <div id="sec-backup" style="display: none;">
+    <div class="box">
+      <div class="box-title">Резервная копия базы</div>
+      <div style="font-size: 13px; color: #8b949e; line-height: 1.4;">
+        Все карты хранятся в памяти этого браузера без ограничений по размеру. Сохраните файл резервной копии, чтобы не потерять карты при смене телефона.
+      </div>
+      <button class="action-btn primary" id="exportBtn">⬇ Скачать резервную копию (.json)</button>
+      <button class="action-btn secondary" id="importTriggerBtn">⬆ Восстановить из файла</button>
+      <input type="file" id="importFile" accept=".json" style="display: none;">
+    </div>
+  </div>
+
+  <!-- ОКНО НА КАССУ -->
+  <div id="modal">
+    <div class="modal-top">
+      <div id="modalTitle">Карта</div>
+      <div class="modal-controls">
+        <button class="m-btn" id="rotateBtn">🔄 Повернуть</button>
+        <button class="m-btn" id="closeModalBtn">✕ Закрыть</button>
+      </div>
+    </div>
+    <div id="modalImgWrap">
+      <img id="modalImg" src="" alt="Код">
+      <div id="modalNumber"></div>
+    </div>
+    <div class="modal-hint">Экран не погаснет • Прибавьте яркость, если сканер не срабатывает</div>
+  </div>
+
+  <script>
+    const DB_NAME = 'WalletProDB';
+    const DB_VERSION = 1;
+    let db = null;
+    let cardsCache = [];
+    let paysCache = [];
+    let addMode = 'photo';
+    let wakeLock = null;
+
+    function initDB() {
+      return new Promise(function(resolve, reject) {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = function(e) {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('cards')) {
+            d.createObjectStore('cards', { keyPath: 'id', autoIncrement: true });
+          }
+          if (!d.objectStoreNames.contains('pays')) {
+            d.createObjectStore('pays', { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = function(e) {
+          db = e.target.result;
+          migrateFromLocalStorage().then(resolve);
+        };
+        req.onerror = function() {
+          reject(req.error);
+        };
+      });
+    }
+
+    async function migrateFromLocalStorage() {
+      try {
+        const oldCards = JSON.parse(localStorage.getItem('offline_wallet_cards_v1') || '[]');
+        const oldPays = JSON.parse(localStorage.getItem('offline_wallet_pays_v1') || '[]');
+        if (oldCards.length > 0) {
+          for (let i = 0; i < oldCards.length; i++) {
+            await dbAdd('cards', { name: oldCards[i].name, img: oldCards[i].img, code: '' });
+          }
+          localStorage.removeItem('offline_wallet_cards_v1');
+        }
+        if (oldPays.length > 0) {
+          for (let i = 0; i < oldPays.length; i++) {
+            await dbAdd('pays', { title: oldPays[i].title, url: oldPays[i].url });
+          }
+          localStorage.removeItem('offline_wallet_pays_v1');
+        }
+      } catch (e) {}
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise(function(resolve) {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = function() {
+          resolve(req.result || []);
+        };
+      });
+    }
+
+    function dbAdd(storeName, item) {
+      return new Promise(function(resolve) {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).add(item);
+        req.onsuccess = function() {
+          resolve(req.result);
+        };
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise(function(resolve) {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).delete(id);
+        req.onsuccess = function() {
+          resolve();
+        };
+      });
+    }
+
+    function processScreenshot(img, autoCrop) {
+      const tempCanvas = document.createElement('canvas');
+      const maxDim = 1600;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      tempCanvas.width = Math.round(img.width * scale);
+      tempCanvas.height = Math.round(img.height * scale);
+      const ctx = tempCanvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      if (!autoCrop) return tempCanvas.toDataURL('image/png');
+
+      const w = tempCanvas.width;
+      const h = tempCanvas.height;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      let foundDark = false;
+      const safeTop = Math.floor(h * 0.08);
+      const safeBottom = Math.floor(h * 0.92);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const isDark = lum < 155;
+          const val = isDark ? 0 : 255;
+          data[i] = val;
+          data[i + 1] = val;
+          data[i + 2] = val;
+          data[i + 3] = 255;
+
+          if (isDark && y >= safeTop && y <= safeBottom && x > w * 0.03 && x < w * 0.97) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            foundDark = true;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      if (!foundDark || maxX <= minX || maxY <= minY) {
+        return tempCanvas.toDataURL('image/png');
+      }
+
+      const pad = 24;
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+      const finalCanvas = document.createElement('canvas');
+      finalCanvas.width = cropW + pad * 2;
+      finalCanvas.height = cropH + pad * 2;
+      const fCtx = finalCanvas.getContext('2d');
+      fCtx.fillStyle = '#ffffff';
+      fCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+      fCtx.imageSmoothingEnabled = false;
+      fCtx.drawImage(tempCanvas, minX, minY, cropW, cropH, pad, pad, cropW, cropH);
+
+      return finalCanvas.toDataURL('image/png');
+    }
+
+    function generateBarcodeDataURL(rawCode, format) {
+      const code = rawCode.trim();
+      let bits = '';
+
+      if (format === 'EAN13' || (format === 'AUTO' && /^\d{12,13}$/.test(code))) {
+        bits = encodeEAN13(code);
+      }
+      if (!bits) {
+        bits = encodeCode128B(code);
+      }
+
+      const barWidth = 4;
+      const quietZone = 36;
+      const height = 180;
+      const canvas = document.createElement('canvas');
+      canvas.width = bits.length * barWidth + quietZone * 2;
+      canvas.height = height + 40;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#000000';
+      for (let i = 0; i < bits.length; i++) {
+        if (bits[i] === '1') {
+          ctx.fillRect(quietZone + i * barWidth, 16, barWidth, height - 16);
+        }
+      }
+
+      ctx.font = 'bold 20px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(code, canvas.width / 2, height + 26);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function encodeEAN13(digits) {
+      if (!/^\d{12,13}$/.test(digits)) return null;
+      const d = digits.slice(0, 12).split('').map(Number);
+      let sum = 0;
+      for (let i = 0; i < 12; i++) {
+        sum += d[i] * (i % 2 === 0 ? 1 : 3);
+      }
+      const check = (10 - (sum % 10)) % 10;
+      d.push(check);
+
+      const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+      const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+      const R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+      const parityMap = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+
+      const parity = parityMap[d[0]];
+      let res = '101';
+      for (let i = 1; i <= 6; i++) {
+        res += (parity[i - 1] === 'L' ? L[d[i]] : G[d[i]]);
+      }
+      res += '01010';
+      for (let i = 7; i <= 12; i++) {
+        res += R[d[i]];
+      }
+      res += '101';
+      return res;
+    }
+
+    function encodeCode128B(text) {
+      const patterns = [
+        '11011001100','11001101100','11001100110','10010011000','10010001100','10001001100','10011001000','10011000100','10001100100','11001001000',
+        '11001000100','11000100100','10110011100','10011011100','10011001110','10111001100','10011101100','10011100110','11001110010','11001011100',
+        '11001001110','11011100100','11001110100','11101101110','11101001100','11100101100','11100100110','11101100100','11100110100','11100110010',
+        '11011011000','11011000110','11000110110','10100011000','10001011000','10001000110','10110001000','10001101000','10001100010','11010001000',
+        '11000101000','11000100010','10110111000','10110001110','10001101110','10111011000','10111000110','10001110110','11101110110','11010001110',
+        '11000101110','11011101000','11011100010','11011101110','11101011000','11101000110','11100010110','11101101000','11101100010','11100011010',
+        '11101111010','11001000010','11110001010','10100110000','10100001100','10010110000','10010000110','10000101100','10000100110','10110010000',
+        '10110000100','10011010000','10011000010','10000110100','10000110010','11000010010','11001010000','11110111010','11000010100','10001111010',
+        '10100111100','10010111100','10010011110','10111100100','10011110100','10011110010','11110100100','11110010100','11110010010','11011011110',
+        '11011110110','11110110110','10101111000','10100011110','10001011110','10111101000','10111100010','11110101000','11110100010','10111011110',
+        '10111101110','11101011110','11110101110','11010000100','11010010000','11010011100','1100011101011'
+      ];
+      let checksum = 104;
+      let res = patterns[104];
+      for (let i = 0; i < text.length; i++) {
+        let codeVal = text.charCodeAt(i) - 32;
+        if (codeVal < 0 || codeVal > 94) codeVal = 0;
+        checksum += codeVal * (i + 1);
+        res += patterns[codeVal];
+      }
+      res += patterns[checksum % 103];
+      res += patterns[106];
+      return res;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.onclick = function() {
+        document.querySelectorAll('.tab-btn').forEach(function(b) {
+          b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.getElementById('sec-cards').style.display = target === 'cards' ? 'block' : 'none';
+        document.getElementById('sec-pays').style.display = target === 'pays' ? 'block' : 'none';
+        document.getElementById('sec-backup').style.display = target === 'backup' ? 'block' : 'none';
+      };
+    });
+
+    const modePhotoBtn = document.getElementById('modePhotoBtn');
+    const modeCodeBtn = document.getElementById('modeCodeBtn');
+    modePhotoBtn.onclick = function() {
+      addMode = 'photo';
+      modePhotoBtn.classList.add('active');
+      modeCodeBtn.classList.remove('active');
+      document.getElementById('photoInputs').style.display = 'block';
+      document.getElementById('codeInputs').style.display = 'none';
+    };
+    modeCodeBtn.onclick = function() {
+      addMode = 'code';
+      modeCodeBtn.classList.add('active');
+      modePhotoBtn.classList.remove('active');
+      document.getElementById('photoInputs').style.display = 'none';
+      document.getElementById('codeInputs').style.display = 'block';
+    };
+
+    async function refreshUI() {
+      cardsCache = await dbGetAll('cards');
+      paysCache = await dbGetAll('pays');
+      renderCards();
+      renderPays();
+    }
+
+    function renderCards() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('cardsGrid');
+      const emptyMsg = document.getElementById('emptyCardsMsg');
+      grid.innerHTML = '';
+
+      const filtered = cardsCache.filter(function(c) {
+        return c.name.toLowerCase().includes(query);
+      });
+      emptyMsg.style.display = filtered.length === 0 ? 'block' : 'none';
+
+      filtered.forEach(function(item) {
+        const div = document.createElement('div');
+        div.className = 'card-item';
+
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = '×';
+        del.onclick = async function(e) {
+          e.stopPropagation();
+          if (confirm('Удалить карту «' + item.name + '»?')) {
+            await dbDelete('cards', item.id);
+            refreshUI();
+          }
+        };
+
+        const img = document.createElement('img');
+        img.src = item.img;
+
+        const title = document.createElement('div');
+        title.className = 'card-name';
+        title.textContent = item.name;
+
+        div.appendChild(del);
+        div.appendChild(img);
+        div.appendChild(title);
+
+        if (item.code) {
+          const sub = document.createElement('div');
+          sub.className = 'card-code-sub';
+          sub.textContent = item.code;
+          div.appendChild(sub);
+        }
+
+        div.onclick = function() {
+          openModal(item);
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    document.getElementById('searchInput').oninput = renderCards;
+
+    document.getElementById('addCardBtn').onclick = async function() {
+      const name = document.getElementById('cardName').value.trim() || 'Карта магазина';
+
+      if (addMode === 'photo') {
+        const fileInput = document.getElementById('cardFile');
+        const file = fileInput.files.item(0);
+        if (!file) {
+          alert('Выберите скриншот или фото кода');
+          return;
+        }
+        const autoCrop = document.getElementById('autoCropCheck').checked;
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = async function() {
+            const processedDataUrl = processScreenshot(img, autoCrop);
+            await dbAdd('cards', { name: name, img: processedDataUrl, code: '' });
+            document.getElementById('cardName').value = '';
+            fileInput.value = '';
+            refreshUI();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const rawCode = document.getElementById('cardNumberInput').value.trim();
+        const fmt = document.getElementById('barcodeFormat').value;
+        if (!rawCode) {
+          alert('Введите номер карты');
+          return;
+        }
+        const barcodeDataUrl = generateBarcodeDataURL(rawCode, fmt);
+        await dbAdd('cards', { name: name, img: barcodeDataUrl, code: rawCode });
+        document.getElementById('cardName').value = '';
+        document.getElementById('cardNumberInput').value = '';
+        refreshUI();
+      }
+    };
+
+    async function openModal(item) {
+      const modalImg = document.getElementById('modalImg');
+      modalImg.classList.remove('rotated');
+      modalImg.src = item.img;
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalNumber').textContent = item.code || '';
+      document.getElementById('modal').style.display = 'flex';
+
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('rotateBtn').onclick = function(e) {
+      e.stopPropagation();
+      document.getElementById('modalImg').classList.toggle('rotated');
+    };
+
+    document.getElementById('closeModalBtn').onclick = function() {
+      document.getElementById('modal').style.display = 'none';
+      if (wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+      }
+    };
+
+    function renderPays() {
+      const list = document.getElementById('paysList');
+      list.innerHTML = '';
+      paysCache.forEach(function(item) {
+        const row = document.createElement('div');
+        row.className = 'pay-item';
+
+        const link = document.createElement('a');
+        link.className = 'pay-link';
+        link.href = item.url;
+        link.target = '_blank';
+        link.textContent = '↗ ' + item.title;
+
+        const del = document.createElement('button');
+        del.textContent = 'Удалить';
+        del.style.cssText = 'padding:6px 10px;background:#f85149;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;';
+        del.onclick = async function() {
+          await dbDelete('pays', item.id);
+          refreshUI();
+        };
+
+        row.appendChild(link);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('addPayBtn').onclick = async function() {
+      const title = document.getElementById('payTitle').value.trim();
+      let url = document.getElementById('payUrl').value.trim();
+      if (!title || !url) return;
+      if (!url.startsWith('http')) url = 'https://' + url;
+      await dbAdd('pays', { title: title, url: url });
+      document.getElementById('payTitle').value = '';
+      document.getElementById('payUrl').value = '';
+      refreshUI();
+    };
+
+    document.getElementById('exportBtn').onclick = function() {
+      const payload = JSON.stringify({ cards: cardsCache, pays: paysCache });
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wallet-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('importTriggerBtn').onclick = function() {
+      document.getElementById('importFile').click();
+    };
+
+    document.getElementById('importFile').onchange = function(e) {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.cards)) {
+            for (let i = 0; i < data.cards.length; i++) {
+              const c = data.cards[i];
+              await dbAdd('cards', { name: c.name, img: c.img, code: c.code || '' });
+            }
+          }
+          if (Array.isArray(data.pays)) {
+            for (let i = 0; i < data.pays.length; i++) {
+              const p = data.pays[i];
+              await dbAdd('pays', { title: p.title, url: p.url });
+            }
+          }
+          alert('Резервная копия успешно загружена!');
+          refreshUI();
+        } catch (err) {
+          alert('Ошибка чтения файла бэкапа.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    initDB().then(refreshUI);
+  </script>
+</body>
+</html>
+
